@@ -3,20 +3,23 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API para sistema de gestão de loja
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: products
+  - name: customers
+  - name: sales
+  - name: reports
+  - name: alerts
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +27,793 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: Listar produtos
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Cadastrar produto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductInput"
+      responses:
+        "201":
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removido
+
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: Listar clientes
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: Cadastrar cliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCustomerInput"
+      responses:
+        "201":
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetail"
+    patch:
+      operationId: updateCustomer
+      tags: [customers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCustomerInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+    delete:
+      operationId: deleteCustomer
+      tags: [customers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removido
+
+  /sales:
+    get:
+      operationId: listSales
+      tags: [sales]
+      summary: Listar vendas
+      parameters:
+        - name: customerId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sale"
+    post:
+      operationId: createSale
+      tags: [sales]
+      summary: Registar venda (3 cliques)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSaleInput"
+      responses:
+        "201":
+          description: Criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sale"
+
+  /sales/{id}:
+    get:
+      operationId: getSale
+      tags: [sales]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaleDetail"
+
+  /reports/dashboard:
+    get:
+      operationId: getDashboardSummary
+      tags: [reports]
+      summary: Resumo do dashboard
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /reports/top-products:
+    get:
+      operationId: getTopProducts
+      tags: [reports]
+      summary: Produtos mais vendidos
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopProduct"
+
+  /reports/profit:
+    get:
+      operationId: getProfitReport
+      tags: [reports]
+      summary: Lucro por período
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfitReport"
+
+  /reports/idle-products:
+    get:
+      operationId: getIdleProducts
+      tags: [reports]
+      summary: Produtos parados (sem venda recente)
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IdleProduct"
+
+  /reports/top-customers:
+    get:
+      operationId: getTopCustomers
+      tags: [reports]
+      summary: Clientes que mais compram
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopCustomer"
+
+  /reports/sales-trend:
+    get:
+      operationId: getSalesTrend
+      tags: [reports]
+      summary: Tendência de vendas (diária)
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 14
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SalesTrendPoint"
+
+  /alerts/low-stock:
+    get:
+      operationId: getLowStockAlerts
+      tags: [alerts]
+      summary: Produtos com estoque baixo
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LowStockAlert"
+
+  /alerts/restock-suggestions:
+    get:
+      operationId: getRestockSuggestions
+      tags: [alerts]
+      summary: Sugestões de reposição baseadas em vendas
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RestockSuggestion"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ProductVariation:
+      type: object
+      required: [id, productId, name, sku, costPrice, salePrice, stock]
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        name:
+          type: string
+        sku:
+          type: string
+        costPrice:
+          type: number
+        salePrice:
+          type: number
+        stock:
+          type: integer
+
+    CreateProductVariationInput:
+      type: object
+      required: [name, sku, costPrice, salePrice, stock]
+      properties:
+        name:
+          type: string
+        sku:
+          type: string
+        costPrice:
+          type: number
+        salePrice:
+          type: number
+        stock:
+          type: integer
+
+    Product:
+      type: object
+      required: [id, name, sku, category, costPrice, salePrice, stock, minStock, hasVariations, totalStock, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        sku:
+          type: string
+        category:
+          type: string
+        costPrice:
+          type: number
+        salePrice:
+          type: number
+        stock:
+          type: integer
+        minStock:
+          type: integer
+        hasVariations:
+          type: boolean
+        totalStock:
+          type: integer
+        imageUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        variations:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductVariation"
+
+    CreateProductInput:
+      type: object
+      required: [name, sku, category, costPrice, salePrice, stock, minStock]
+      properties:
+        name:
+          type: string
+        sku:
+          type: string
+        category:
+          type: string
+        costPrice:
+          type: number
+        salePrice:
+          type: number
+        stock:
+          type: integer
+        minStock:
+          type: integer
+        imageUrl:
+          type: string
+        variations:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateProductVariationInput"
+
+    UpdateProductInput:
+      type: object
+      properties:
+        name:
+          type: string
+        sku:
+          type: string
+        category:
+          type: string
+        costPrice:
+          type: number
+        salePrice:
+          type: number
+        stock:
+          type: integer
+        minStock:
+          type: integer
+        imageUrl:
+          type: string
+
+    Customer:
+      type: object
+      required: [id, name, phone, totalSpent, totalPurchases, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        totalSpent:
+          type: number
+        totalPurchases:
+          type: integer
+        lastPurchaseAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    CustomerDetail:
+      allOf:
+        - $ref: "#/components/schemas/Customer"
+        - type: object
+          required: [recentSales]
+          properties:
+            recentSales:
+              type: array
+              items:
+                $ref: "#/components/schemas/Sale"
+
+    CreateCustomerInput:
+      type: object
+      required: [name, phone]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        notes:
+          type: string
+
+    UpdateCustomerInput:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        notes:
+          type: string
+
+    SaleItemInput:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: integer
+        variationId:
+          type: integer
+          nullable: true
+        quantity:
+          type: integer
+
+    CreateSaleInput:
+      type: object
+      required: [items, paymentMethod]
+      properties:
+        customerId:
+          type: integer
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SaleItemInput"
+        paymentMethod:
+          type: string
+          enum: [cash, mpesa, emola, mkesh, card]
+        discount:
+          type: number
+          default: 0
+
+    SaleItem:
+      type: object
+      required: [id, productId, productName, quantity, unitPrice, subtotal]
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        variationId:
+          type: integer
+          nullable: true
+        productName:
+          type: string
+        variationName:
+          type: string
+          nullable: true
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+        subtotal:
+          type: number
+
+    Sale:
+      type: object
+      required: [id, total, paymentMethod, itemCount, createdAt]
+      properties:
+        id:
+          type: integer
+        customerId:
+          type: integer
+          nullable: true
+        customerName:
+          type: string
+          nullable: true
+        total:
+          type: number
+        discount:
+          type: number
+        paymentMethod:
+          type: string
+        itemCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    SaleDetail:
+      allOf:
+        - $ref: "#/components/schemas/Sale"
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/SaleItem"
+
+    DashboardSummary:
+      type: object
+      required: [salesToday, revenueToday, profitToday, salesThisMonth, revenueThisMonth, lowStockCount, totalProducts, totalCustomers]
+      properties:
+        salesToday:
+          type: integer
+        revenueToday:
+          type: number
+        profitToday:
+          type: number
+        salesThisMonth:
+          type: integer
+        revenueThisMonth:
+          type: number
+        lowStockCount:
+          type: integer
+        totalProducts:
+          type: integer
+        totalCustomers:
+          type: integer
+
+    TopProduct:
+      type: object
+      required: [productId, productName, quantitySold, revenue]
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        category:
+          type: string
+        quantitySold:
+          type: integer
+        revenue:
+          type: number
+
+    ProfitReport:
+      type: object
+      required: [revenue, cost, profit, margin, days]
+      properties:
+        days:
+          type: integer
+        revenue:
+          type: number
+        cost:
+          type: number
+        profit:
+          type: number
+        margin:
+          type: number
+
+    IdleProduct:
+      type: object
+      required: [productId, productName, stock, daysSinceLastSale]
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        category:
+          type: string
+        stock:
+          type: integer
+        daysSinceLastSale:
+          type: integer
+          nullable: true
+        lastSaleAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    TopCustomer:
+      type: object
+      required: [customerId, name, phone, totalSpent, totalPurchases]
+      properties:
+        customerId:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        totalSpent:
+          type: number
+        totalPurchases:
+          type: integer
+
+    SalesTrendPoint:
+      type: object
+      required: [date, sales, revenue]
+      properties:
+        date:
+          type: string
+        sales:
+          type: integer
+        revenue:
+          type: number
+
+    LowStockAlert:
+      type: object
+      required: [productId, productName, stock, minStock]
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        category:
+          type: string
+        stock:
+          type: integer
+        minStock:
+          type: integer
+
+    RestockSuggestion:
+      type: object
+      required: [productId, productName, currentStock, suggestedQuantity, avgDailySales, daysOfStockLeft]
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        currentStock:
+          type: integer
+        suggestedQuantity:
+          type: integer
+        avgDailySales:
+          type: number
+        daysOfStockLeft:
+          type: number
